@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Safe Space</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --teal:#26A69A;
+  --teal-dk:#1a7a70;
+  --teal-lt:#e8f5f4;
+  --red:#C0392B;
+  --red-lt:#fdf2f1;
+  --ink:#1a1a1a;
+  --ink2:#4a4a4a;
+  --ink3:#8a8a8a;
+  --rule:#e0ddd8;
+  --bg:#FAFAF7;
+  --white:#ffffff;
+}
+
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+
+#exit-bar{
+  position:sticky;top:0;z-index:100;
+  background:var(--ink);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 24px;gap:16px;
+}
+#exit-bar span{color:#bbb;font-size:12px;letter-spacing:.3px}
+#exit-btn{
+  background:var(--red);color:#fff;border:none;
+  padding:7px 18px;font-family:'IBM Plex Sans',sans-serif;
+  font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;
+  cursor:pointer;transition:background .15s;flex-shrink:0;
+}
+#exit-btn:hover{background:#a93226}
+
+nav{
+  border-bottom:1px solid var(--rule);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 24px;background:var(--white);
+  position:sticky;top:37px;z-index:99;
+}
+.logo{font-family:'Instrument Serif',serif;font-size:20px;color:var(--ink);letter-spacing:-.3px}
+.logo sup{font-family:'IBM Plex Sans',sans-serif;font-size:9px;color:var(--teal);letter-spacing:1px;text-transform:uppercase;margin-left:4px;vertical-align:middle}
+.nav-links{display:flex;gap:28px}
+.nav-links a{font-size:12px;color:var(--ink3);text-decoration:none;letter-spacing:.5px;text-transform:uppercase;transition:color .15s}
+.nav-links a:hover{color:var(--ink)}
+@media(max-width:600px){.nav-links{display:none}}
+
+#hero{padding:72px 24px 64px;max-width:860px;margin:0 auto;border-bottom:1px solid var(--rule)}
+.hero-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--teal);margin-bottom:24px;display:block}
+#hero h1{font-family:'Instrument Serif',serif;font-size:clamp(36px,6vw,68px);line-height:1.05;letter-spacing:-.5px;color:var(--ink);margin-bottom:24px;font-weight:400}
+#hero h1 em{font-style:italic;color:var(--teal)}
+#hero p{color:var(--ink2);font-size:17px;line-height:1.7;max-width:480px;margin-bottom:36px;font-weight:300}
+.btn-main{display:inline-block;background:var(--teal);color:#fff;padding:13px 32px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:500;letter-spacing:.5px;border:none;cursor:pointer;transition:background .15s}
+.btn-main:hover{background:var(--teal-dk)}
+.hero-meta{margin-top:40px;display:flex;gap:32px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:24px}
+.hero-meta-item{font-size:12px;color:var(--ink3);line-height:1.5}
+.hero-meta-item strong{display:block;color:var(--ink);font-weight:500;font-size:13px;margin-bottom:2px}
+
+section{padding:64px 24px;border-bottom:1px solid var(--rule)}
+.section-wrap{max-width:860px;margin:0 auto}
+.section-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink3);margin-bottom:8px;display:block}
+.section-title{font-family:'Instrument Serif',serif;font-size:clamp(28px,4vw,44px);font-weight:400;letter-spacing:-.3px;color:var(--ink);margin-bottom:8px;line-height:1.15}
+.section-sub{color:var(--ink3);font-size:14px;max-width:420px;line-height:1.6;margin-bottom:48px}
+
+#assessment{background:var(--white)}
+.wizard-card{border:1px solid var(--rule);background:var(--white);max-width:620px}
+.wizard-head{padding:20px 28px;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:16px}
+.step-track{display:flex;gap:4px;flex:1}
+.step-seg{height:3px;background:var(--rule);flex:1;transition:background .3s}
+.step-seg.on{background:var(--teal)}
+.step-seg.done{background:var(--teal-lt);border:1px solid var(--teal)}
+.step-num{font-size:11px;color:var(--ink3);white-space:nowrap;letter-spacing:.5px}
+
+.wizard-body{padding:28px}
+.wizard-step{display:none}
+.wizard-step.active{display:block}
+.step-q{font-family:'Instrument Serif',serif;font-size:22px;font-weight:400;color:var(--ink);margin-bottom:6px;line-height:1.2}
+.step-hint{font-size:13px;color:var(--ink3);margin-bottom:24px;line-height:1.5}
+
+.choice-list{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+.choice{display:flex;align-items:center;gap:12px;padding:13px 16px;border:1px solid var(--rule);background:var(--bg);cursor:pointer;font-size:14px;color:var(--ink);transition:all .15s;text-align:left;font-family:'IBM Plex Sans',sans-serif;width:100%}
+.choice:hover{border-color:var(--teal);background:var(--teal-lt)}
+.choice.sel{border-color:var(--teal);background:var(--teal-lt);color:var(--teal-dk)}
+.choice-mark{width:18px;height:18px;border:1px solid var(--rule);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .15s}
+.choice.sel .choice-mark{background:var(--teal);border-color:var(--teal);color:#fff}
+
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px}
+@media(max-width:480px){.check-grid{grid-template-columns:1fr}}
+.check-item{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--rule);background:var(--bg);cursor:pointer;font-size:13px;color:var(--ink2);transition:all .15s}
+.check-item:hover{border-color:var(--teal)}
+.check-item.on{border-color:var(--teal);background:var(--teal-lt);color:var(--teal-dk)}
+.check-box{width:16px;height:16px;border:1px solid #ccc;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px}
+.check-item.on .check-box{background:var(--teal);border-color:var(--teal);color:#fff}
+
+.slider-block{margin-bottom:24px}
+.slider-val{font-family:'Instrument Serif',serif;font-size:48px;color:var(--ink);line-height:1;margin-bottom:12px}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;background:linear-gradient(to right,#81c784,#fff176,#e57373);outline:none;margin-bottom:8px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--white);border:2px solid var(--ink);cursor:pointer}
+.slider-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);letter-spacing:.3px}
+
+.warn-box{border-left:3px solid var(--red);background:var(--red-lt);padding:12px 16px;font-size:13px;color:#7f1f1f;line-height:1.5;margin-bottom:20px;display:none}
+.warn-box.show{display:block}
+
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+@media(max-width:440px){.contact-grid{grid-template-columns:1fr}}
+
+select{width:100%;padding:11px 14px;border:1px solid var(--rule);background:var(--bg);font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:var(--ink);outline:none;-webkit-appearance:none;margin-bottom:20px;cursor:pointer}
+select:focus{border-color:var(--teal)}
+
+.wizard-nav{display:flex;gap:8px;justify-content:flex-end}
+.btn-back{padding:10px 20px;border:1px solid var(--rule);background:none;font-family:'IBM Plex Sans',sans-serif;font-size:12px;color:var(--ink3);cursor:pointer;letter-spacing:.5px;text-transform:uppercase;transition:all .15s}
+.btn-back:hover{border-color:var(--ink3);color:var(--ink)}
+.btn-fwd{padding:10px 24px;background:var(--teal);border:none;color:#fff;font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;transition:background .15s}
+.btn-fwd:hover{background:var(--teal-dk)}
+
+.result-block{border:1px solid var(--rule);padding:20px;margin-bottom:12px}
+.result-block h4{font-family:'Instrument Serif',serif;font-size:17px;font-weight:400;color:var(--ink);margin-bottom:4px}
+.result-block p{font-size:13px;color:var(--ink3);line-height:1.5}
+.result-tag{display:inline-block;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;margin-bottom:10px;background:var(--teal-lt);color:var(--teal-dk)}
+
+#services{background:var(--bg)}
+.services-table{width:100%;border-collapse:collapse}
+.services-table tr{border-bottom:1px solid var(--rule)}
+.services-table tr:first-child{border-top:1px solid var(--rule)}
+.services-table td{padding:24px 0;vertical-align:top}
+.srv-num{font-size:11px;color:var(--ink3);letter-spacing:.5px;padding-right:32px;white-space:nowrap;padding-top:4px}
+.srv-name{font-family:'Instrument Serif',serif;font-size:20px;font-weight:400;color:var(--ink);padding-right:32px;min-width:160px}
+.srv-desc{font-size:13px;color:var(--ink2);line-height:1.6;max-width:360px}
+.srv-action{text-align:right;white-space:nowrap;padding-left:24px}
+.srv-link{font-size:11px;color:var(--teal);text-decoration:none;letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid var(--teal);padding-bottom:1px;transition:color .15s}
+.srv-link:hover{color:var(--teal-dk)}
+@media(max-width:600px){.srv-num{display:none}.srv-action{display:none}.services-table td{padding:16px 0}}
+
+#merch{background:var(--white)}
+.merch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule)}
+@media(max-width:600px){.merch-grid{grid-template-columns:1fr}}
+.merch-item{background:var(--white);padding:28px 24px}
+.merch-item h4{font-family:'Instrument Serif',serif;font-size:17px;font-weight:400;color:var(--ink);margin-bottom:6px}
+.merch-item .m-price{font-size:26px;font-weight:300;color:var(--ink);letter-spacing:-1px;line-height:1;margin-bottom:8px}
+.merch-item .m-impact{font-size:11px;color:var(--teal);letter-spacing:.5px;text-transform:uppercase;border-top:1px solid var(--rule);padding-top:12px;margin-top:12px}
+.merch-cta{margin-top:32px}
+.merch-eq{font-size:13px;color:var(--ink3);margin-top:16px;letter-spacing:.3px;line-height:1.6}
+
+footer{background:var(--ink);color:#aaa;padding:48px 24px 28px}
+.footer-grid{max-width:860px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:40px;border-bottom:1px solid #2d2d2d;padding-bottom:40px;margin-bottom:24px}
+@media(max-width:600px){.footer-grid{grid-template-columns:1fr;gap:28px}}
+footer h4{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#fff;margin-bottom:16px}
+footer p,footer a{font-size:13px;color:#888;line-height:1.7;display:block;text-decoration:none;transition:color .15s}
+footer a:hover{color:#ccc}
+.hotline{font-family:'Instrument Serif',serif;font-size:26px;color:var(--teal) !important;letter-spacing:-.5px;margin-bottom:4px !important}
+.safety-step{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start}
+.s-n{min-width:18px;height:18px;border:1px solid #333;display:flex;align-items:center;justify-content:center;font-size:10px;color:#666;margin-top:2px;flex-shrink:0}
+.footer-bottom{max-width:860px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#444;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+
+<div id="exit-bar">
+  <span>Якщо вам загрожує небезпека — зателефонуй 102</span>
+  <button id="exit-btn" onclick="window.location.replace('https://google.com')">&#10005; Швидкий вихід</button>
+</div>
+
+<nav>
+  <div class="logo">Safe Space<sup>UA</sup></div>
+  <div class="nav-links">
+    <a href="#assessment">Оцінка</a>
+    <a href="#services">Послуги</a>
+    <a href="#merch">Підтримати</a>
+    <a href="#footer">Контакти</a>
+  </div>
+</nav>
+
+<div id="hero">
+  <span class="hero-label">Конфіденційно · Безкоштовно · 24/7</span>
+  <h1>Твоя безпека —<br><em>твій простір</em></h1>
+  <p>Ми допомагаємо жінкам у складних ситуаціях знайти захист, підтримку та новий початок. Ти не одна.</p>
+  <button class="btn-main" onclick="document.getElementById('assessment').scrollIntoView({behavior:'smooth'})">Отримати допомогу</button>
+  <div class="hero-meta">
+    <div class="hero-meta-item"><strong>Повна анонімність</strong>Дані не зберігаються</div>
+    <div class="hero-meta-item"><strong>Гаряча лінія</strong>0 800 500 335</div>
+    <div class="hero-meta-item"><strong>47 партнерів</strong>По всій Україні</div>
+  </div>
+</div>
+
+<section id="assessment">
+<div class="section-wrap">
+  <span class="section-label">Крок до безпеки</span>
+  <h2 class="section-title">Оцінка ситуації</h2>
+  <p class="section-sub">Чотири запитання — і ми підберемо потрібну допомогу.</p>
+
+  <div class="wizard-card">
+    <div class="wizard-head">
+      <div class="step-track">
+        <div class="step-seg on" id="seg0"></div>
+        <div class="step-seg" id="seg1"></div>
+        <div class="step-seg" id="seg2"></div>
+        <div class="step-seg" id="seg3"></div>
+      </div>
+      <div class="step-num" id="step-counter">Крок 1 з 4</div>
+    </div>
+    <div class="wizard-body">
+
+      <div class="wizard-step active" id="s0">
+        <div class="step-q">Ти зараз у безпеці?</div>
+        <div class="step-hint">Якщо тебе можуть почути — натисни «Швидкий вихід» у верхньому рядку.</div>
+        <div class="choice-list">
+          <button class="choice" onclick="pick(this,0,'yes')"><div class="choice-mark">&#10003;</div>Так, я в безпеці</button>
+          <button class="choice" onclick="pick(this,0,'no')"><div class="choice-mark">&#10003;</div>Ні, мені небезпечно</button>
+          <button class="choice" onclick="pick(this,0,'unsure')"><div class="choice-mark">&#10003;</div>Не впевнена</button>
+          <button class="choice" onclick="pick(this,0,'left')"><div class="choice-mark">&#10003;</div>Я вже пішла, потрібна подальша допомога</button>
+        </div>
+        <div class="warn-box" id="w0">Негайна небезпека. Зателефонуй <strong>102</strong> або <strong>0 800 500 335</strong>. Якщо не можеш говорити — вийди до сусідів або в публічне місце.</div>
+        <div class="wizard-nav"><button class="btn-fwd" onclick="go(1)">Далі &rarr;</button></div>
+      </div>
+
+      <div class="wizard-step" id="s1">
+        <div class="step-q">Що тобі зараз найбільш потрібно?</div>
+        <div class="step-hint">Обери всі варіанти — ми підберемо конкретні ресурси.</div>
+        <div class="check-grid">
+          <div class="check-item" onclick="tog(this)"><div class="check-box">&#10003;</div>Притулок / житло</div>
+          <div class="check-item" onclick="tog(this)"><div class="check-box">&#10003;</div>Юридична допомога</div>
+          <div class="check-item" onclick="tog(this)"><div class="check-box">&#10003;</div>Психологічна підтримка</div>
+          <div class="check-item" onclick="tog(this)"><div class="check-box">&#10003;</div>Пошук роботи</div>
+          <div class="check-item" onclick="tog(this)"><div class="check-box">&#10003;</div>Допомога з дітьми</div>
+          <div class="check-item" onclick="tog(this)"><div class="check-box">&#10003;</div>Медична допомога</div>
+          <div class="check-item" onclick="tog(this)"><div class="check-box">&#10003;</div>Відновлення документів</div>
+          <div class="check-item" onclick="tog(this)"><div class="check-box">&#10003;</div>Фінансова підтримка</div>
+        </div>
+        <div class="wizard-nav">
+          <button class="btn-back" onclick="go(0)">&larr;</button>
+          <button class="btn-fwd" onclick="go(2)">Далі &rarr;</button>
+        </div>
+      </div>
+
+      <div class="wizard-step" id="s2">
+        <div class="step-q">Рівень небезпеки</div>
+        <div class="step-hint">1 — спокійно, 10 — безпосередня загроза.</div>
+        <div class="slider-block">
+          <div class="slider-val" id="rv">5</div>
+          <input type="range" min="1" max="10" value="5" step="1" oninput="upd(this.value)"/>
+          <div class="slider-labels"><span>Безпечно</span><span>Тривожно</span><span>Небезпечно</span></div>
+        </div>
+        <div class="warn-box" id="w2">Ти вказала високий рівень небезпеки. Рекомендуємо одразу зателефонувати: <strong>0 800 500 335</strong> (безкоштовно, цілодобово).</div>
+        <div class="wizard-nav">
+          <button class="btn-back" onclick="go(1)">&larr;</button>
+          <button class="btn-fwd" onclick="go(3)">Далі &rarr;</button>
+        </div>
+      </div>
+
+      <div class="wizard-step" id="s3">
+        <div class="step-q">Як із тобою зв'язатись?</div>
+        <div class="step-hint">Не використовуй спільний пристрій. Після — очисти історію браузера.</div>
+        <div class="contact-grid">
+          <button class="choice" onclick="pick(this,3,'phone')"><div class="choice-mark">&#10003;</div>Дзвінок</button>
+          <button class="choice" onclick="pick(this,3,'sms')"><div class="choice-mark">&#10003;</div>SMS / Viber</button>
+          <button class="choice" onclick="pick(this,3,'email')"><div class="choice-mark">&#10003;</div>Електронна пошта</button>
+          <button class="choice" onclick="pick(this,3,'visit')"><div class="choice-mark">&#10003;</div>Особистий візит</button>
+        </div>
+        <select>
+          <option>Зручний час — будь-який (24/7)</option>
+          <option>Вранці (8:00–12:00)</option>
+          <option>Вдень (12:00–18:00)</option>
+          <option>Ввечері (18:00–22:00)</option>
+        </select>
+        <div class="wizard-nav">
+          <button class="btn-back" onclick="go(2)">&larr;</button>
+          <button class="btn-fwd" onclick="go(4)">Надіслати запит &rarr;</button>
+        </div>
+      </div>
+
+      <div class="wizard-step" id="s4">
+        <div class="step-q">Запит прийнято</div>
+        <div class="step-hint">Спеціаліст зв'яжеться найближчим часом. Ось ресурси, що можуть допомогти вже зараз.</div>
+        <div class="result-block">
+          <div class="result-tag">Доступно зараз</div>
+          <h4>Притулок — є вільні місця</h4>
+          <p>Київ, вул. Захисна 12 &mdash; безкоштовно, є місця для дітей</p>
+        </div>
+        <div class="result-block">
+          <div class="result-tag">Сьогодні: 14:00 і 17:00</div>
+          <h4>Безкоштовна юридична консультація</h4>
+          <p>Онлайн або офлайн &mdash; залишилось 3 вільних місця</p>
+        </div>
+        <div class="wizard-nav">
+          <button class="btn-fwd" style="width:100%;text-align:center;justify-content:center" onclick="alert('Дякуємо! Ми зв\'яжемося з вами найближчим часом.')">Підтвердити</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="services">
+<div class="section-wrap">
+  <span class="section-label">Наші послуги</span>
+  <h2 class="section-title">Твій простір підтримки</h2>
+  <p class="section-sub">Усі послуги безкоштовні, конфіденційні, доступні цілодобово.</p>
+  <table class="services-table">
+    <tr>
+      <td class="srv-num">01</td>
+      <td class="srv-name">Притулок<br>та житло</td>
+      <td class="srv-desc">Безпечне тимчасове житло у перевірених об'єктах. Окремі кімнати, харчування, місця для дітей та домашніх тварин.</td>
+      <td class="srv-action"><a href="#" class="srv-link">Знайти &rarr;</a></td>
+    </tr>
+    <tr>
+      <td class="srv-num">02</td>
+      <td class="srv-name">Юридична<br>допомога</td>
+      <td class="srv-desc">Охоронні ордери, розлучення, права на дітей, кримінальні провадження. Безкоштовна консультація з досвідченими юристами.</td>
+      <td class="srv-action"><a href="#" class="srv-link">Записатись &rarr;</a></td>
+    </tr>
+    <tr>
+      <td class="srv-num">03</td>
+      <td class="srv-name">Психологічна<br>підтримка</td>
+      <td class="srv-desc">Індивідуальна та групова терапія. Онлайн і офлайн. Спеціалісти з досвідом роботи з травмою та насильством.</td>
+      <td class="srv-action"><a href="#" class="srv-link">На сесію &rarr;</a></td>
+    </tr>
+    <tr>
+      <td class="srv-num">04</td>
+      <td class="srv-name">Соціальна<br>реабілітація</td>
+      <td class="srv-desc">Пошук роботи, навчальні курси, відновлення документів, фінансова грамотність і підтримка самостійності.</td>
+      <td class="srv-action"><a href="#" class="srv-link">Розпочати &rarr;</a></td>
+    </tr>
+  </table>
+</div>
+</section>
+
+<section id="merch">
+<div class="section-wrap">
+  <span class="section-label">Соціальне підприємство</span>
+  <h2 class="section-title">Charity Merch</h2>
+  <p class="section-sub">Кожна покупка — пряма допомога жінкам у кризових ситуаціях.</p>
+  <div class="merch-grid">
+    <div class="merch-item">
+      <h4>Худі «Safe Space»</h4>
+      <div class="m-price">890 ₴</div>
+      <div class="m-impact">= 1 ніч у притулку</div>
+    </div>
+    <div class="merch-item">
+      <h4>Футболка «Free Her»</h4>
+      <div class="m-price">490 ₴</div>
+      <div class="m-impact">= Консультація психолога</div>
+    </div>
+    <div class="merch-item">
+      <h4>Еко-сумка «Hope»</h4>
+      <div class="m-price">250 ₴</div>
+      <div class="m-impact">= Юридична консультація</div>
+    </div>
+  </div>
+  <div class="merch-cta">
+    <button class="btn-main">Переглянути колекцію</button>
+    <div class="merch-eq">1 худі = 1 безпечна ніч для жінки, яка потребує допомоги</div>
+  </div>
+</div>
+</section>
+
+<footer id="footer">
+  <div class="footer-grid">
+    <div>
+      <h4>Safe Space UA</h4>
+      <p>Соціальне підприємство, що об'єднує притулки, юристів, психологів та волонтерів по всій Україні.</p>
+      <a href="mailto:help@safespace.org.ua" style="margin-top:12px">help@safespace.org.ua</a>
+    </div>
+    <div>
+      <h4>Гаряча лінія</h4>
+      <a href="tel:0800500335" class="hotline">0 800 500 335</a>
+      <p>Безкоштовно, цілодобово</p>
+      <a href="tel:102" style="margin-top:10px">102 — Поліція</a>
+      <a href="tel:103">103 — Швидка допомога</a>
+      <a href="tel:1547">15-47 — Правова допомога</a>
+    </div>
+    <div>
+      <h4>Цифрова безпека</h4>
+      <div class="safety-step"><div class="s-n">1</div><p>Chrome: Ctrl+Shift+Delete → очистити дані</p></div>
+      <div class="safety-step"><div class="s-n">2</div><p>Safari: Меню → Очистити історію</p></div>
+      <div class="safety-step"><div class="s-n">3</div><p>Режим інкогніто: Ctrl+Shift+N</p></div>
+      <div class="safety-step"><div class="s-n">4</div><p>Видали SMS та листи про звернення</p></div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Safe Space. Всі права захищені.</span>
+    <span>Конфіденційність · Безпека · Надія</span>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('keydown',e=>{if(e.key==='Escape')window.location.replace('https://google.com')});
+let cur=0;
+function go(n){
+  document.getElementById('s'+cur).classList.remove('active');
+  cur=n;
+  const target=n<5?'s'+n:'s4';
+  document.getElementById(target).classList.add('active');
+  for(let i=0;i<4;i++){
+    const s=document.getElementById('seg'+i);
+    s.className='step-seg';
+    if(i===Math.min(n,3))s.classList.add('on');
+    else if(i<n)s.classList.add('done');
+  }
+  const labels=['Крок 1 з 4','Крок 2 з 4','Крок 3 з 4','Крок 4 з 4','Готово'];
+  document.getElementById('step-counter').textContent=labels[Math.min(n,4)];
+  document.getElementById('assessment').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function pick(el,step,val){
+  const parent=el.closest('.choice-list,.contact-grid');
+  if(parent)parent.querySelectorAll('.choice').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  if(step===0){const w=document.getElementById('w0');w.className='warn-box'+(val==='no'?' show':'')}
+}
+function tog(el){el.classList.toggle('on')}
+function upd(v){
+  document.getElementById('rv').textContent=v;
+  const w=document.getElementById('w2');
+  w.className='warn-box'+(parseInt(v)>=7?' show':'');
+}
+</script>
+</body>
+</html>
